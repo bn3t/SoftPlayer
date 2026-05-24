@@ -21,7 +21,7 @@ struct AlbumGridItemView: View {
             return image
         }
 
-        return Image(.spotifyAlbumPlaceholder)
+        return Image(ImageName.spotifyAlbumPlaceholder)
         
     }
     

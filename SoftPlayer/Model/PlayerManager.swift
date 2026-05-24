@@ -20,7 +20,12 @@ class PlayerManager: ObservableObject {
     let backgroundContext = AppDelegate.shared.backgroundContext
     
     let spotify: Spotify
-    
+
+    // MARK: - Notifications -
+
+    var trackNotificationManager: TrackNotificationManager
+
+
     let undoManager = UndoManager()
     
     @AppStorage("libraryPage") var libraryPage = LibraryPage.playlists
@@ -34,7 +39,9 @@ class PlayerManager: ObservableObject {
     @AppStorage("indexPlaylistItems") var indexPlaylistItems = true
     @AppStorage("indexAlbumTracks") var indexAlbumTracks = true
     @AppStorage("playInPlaylistFirst") var playInPlaylistFirst = true
-    
+
+    @AppStorage("notifyOnTrackChange") var notifyOnTrackChange = true
+
     var colorSchemeObservation: NSKeyValueObservation? = nil
     
     var colorScheme: ColorScheme {
@@ -179,7 +186,7 @@ class PlayerManager: ObservableObject {
     
     /// The image for the album/show of the currently playing
     /// track/episode.
-    @Published var artworkImage = Image(.spotifyAlbumPlaceholder)
+    @Published var artworkImage = Image(ImageName.spotifyAlbumPlaceholder)
     
     @Published var isPlaying = false
     
@@ -400,12 +407,18 @@ class PlayerManager: ObservableObject {
     private var indexPlaylistItemsCancellables: Set<AnyCancellable> = []
     private var retrievePlaylistsAndAlbumsCancellable: AnyCancellable? = nil
     
+    convenience init(spotify: Spotify) {
+        self.init(spotify: spotify, trackNotificationManager: TrackNotificationManager())
+    }
+
     init(
-        spotify: Spotify
+        spotify: Spotify,
+        trackNotificationManager: TrackNotificationManager
     ) {
-        
+
         self.spotify = spotify
-        
+        self.trackNotificationManager = trackNotificationManager
+
         self.albumsLastModifiedDates = UserDefaults.standard.dictionary(
             forKey: self.albumsLastModifiedDatesKey
         ) as? [String: Date] ?? [:]
@@ -764,7 +777,18 @@ class PlayerManager: ObservableObject {
             self.albumArtistTitle = ""
         }
     }
-    
+
+    /// Delegates to `TrackNotificationManager` to post a track-change notification.
+    private func handleTrackChangeNotification() {
+        self.trackNotificationManager.postTrackChange(
+            trackName: self.currentTrack?.name ?? "",
+            albumArtistTitle: self.albumArtistTitle,
+            artworkURLString: self.currentTrack?.artworkUrl,
+            popoverIsOpen: self.popoverisOpen,
+            notifyEnabled: self.notifyOnTrackChange
+        )
+    }
+
     func receivePlayerStateDidChange(notification: Notification) {
         
         Loggers.playerManager.trace(
@@ -818,15 +842,19 @@ class PlayerManager: ObservableObject {
         
         self.currentTrack = self.spotifyApplication?.currentTrack
         let newIdentifier = self.currentTrack?.identifier
-        
-        if let newIdentifier = newIdentifier,
-                newIdentifier != self.currentItemIdentifier {
-            
+
+        // Only consider it a track change if we had a previous track; the first
+        // track seen at launch is the baseline and should not trigger a notification.
+        let trackDidChange = newIdentifier != nil &&
+            self.currentItemIdentifier != nil &&
+            newIdentifier != self.currentItemIdentifier
+
+        if trackDidChange {
             self.currentTrackIsSaved = false
         }
-        
+
         self.currentItemIdentifier = newIdentifier
-        
+
         self.updateSoundVolumeAndPlayerPosition()
         self.retrieveCurrentlyPlayingContext()
         Loggers.playerState.trace(
@@ -835,9 +863,14 @@ class PlayerManager: ObservableObject {
             to '\(self.spotifyApplication?.currentTrack?.name ?? "nil")'
             """
         )
-        
+
         self.updateFormattedPlaybackPosition()
         self.setAlbumArtistTitle()
+
+        if trackDidChange {
+            self.handleTrackChangeNotification()
+        }
+
         self.shuffleIsOn = spotifyApplication?.shuffling ?? false
         Loggers.shuffle.trace("self.shuffleIsOn = \(self.shuffleIsOn)")
         
@@ -970,7 +1003,7 @@ class PlayerManager: ObservableObject {
             Loggers.images.warning(
                 "no artwork URL or couldn't convert from String"
             )
-            self.artworkImage = Image(.spotifyAlbumPlaceholder)
+            self.artworkImage = Image(ImageName.spotifyAlbumPlaceholder)
             return
         }
 //      Loggers.playerManager.trace("loading artwork image from '\(url)'")
@@ -983,7 +1016,7 @@ class PlayerManager: ObservableObject {
                         Loggers.images.error(
                             "couldn't load artwork image: \(error)"
                         )
-                        self.artworkImage = Image(.spotifyAlbumPlaceholder)
+                        self.artworkImage = Image(ImageName.spotifyAlbumPlaceholder)
                     }
                 },
                 receiveValue: { data, response in
@@ -996,7 +1029,7 @@ class PlayerManager: ObservableObject {
                         Loggers.images.error(
                             "couldn't convert data to image"
                         )
-                        self.artworkImage = Image(.spotifyAlbumPlaceholder)
+                        self.artworkImage = Image(ImageName.spotifyAlbumPlaceholder)
                     }
                 }
             )

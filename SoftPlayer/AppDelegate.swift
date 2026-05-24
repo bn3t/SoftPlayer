@@ -7,6 +7,7 @@ import KeyboardShortcuts
 import Logging
 import CoreSpotlight
 import CoreData
+import UserNotifications
 
 @NSApplicationMain
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -28,6 +29,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Environment Objects
     var spotify: Spotify!
     var playerManager: PlayerManager!
+    var trackNotificationManager: TrackNotificationManager!
 
     lazy var versionBuildIdentifier: String = {
         let dictionary = Bundle.main.infoDictionary ?? [:]
@@ -75,8 +77,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         self.spotify = Spotify()
 
+        self.trackNotificationManager = TrackNotificationManager()
+
+        UNUserNotificationCenter.current().delegate = self
+        self.trackNotificationManager.requestAuthorization()
+
         self.playerManager = PlayerManager(
-            spotify: spotify
+            spotify: spotify,
+            trackNotificationManager: trackNotificationManager
         )
         
         // MARK: Root View
@@ -457,12 +465,44 @@ extension AppDelegate {
     }
     func applicationDidBecomeActive(_ notification: Notification) {
         Loggers.lifeCycle.trace("applicationDidBecomeActive")
+        self.trackNotificationManager?.refreshAuthorizationStatus()
     }
     func applicationWillResignActive(_ notification: Notification) {
         Loggers.lifeCycle.trace("applicationWillResignActive")
     }
     func applicationDidResignActive(_ notification: Notification) {
         Loggers.lifeCycle.trace("applicationDidResignActive")
+    }
+
+}
+
+// MARK: - UNUserNotificationCenterDelegate -
+
+extension AppDelegate: UNUserNotificationCenterDelegate {
+
+    /// Called when the user taps a delivered notification while the app is
+    /// in the foreground or background. Opens the popover so the user can
+    /// see the current track.
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        DispatchQueue.main.async {
+            self.openPopover()
+        }
+        completionHandler()
+    }
+
+    /// Called when a notification is about to be presented while the app is
+    /// in the foreground. Return `.banner` (no sound) so the notification
+    /// still appears when SoftPlayer is frontmost.
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner])
     }
 
 }

@@ -29,7 +29,7 @@ struct TouchBarPlaylistButton: View {
                 .aspectRatio(contentMode: .fill)
         }
         else {
-            Image(.spotifyAlbumPlaceholder)
+            Image(ImageName.spotifyAlbumPlaceholder)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         }

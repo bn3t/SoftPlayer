@@ -36,7 +36,7 @@ struct PlaylistCellView: View {
                 .resizable()
         }
         else {
-            Image(.spotifyAlbumPlaceholder)
+            Image(ImageName.spotifyAlbumPlaceholder)
                 .resizable()
         }
         

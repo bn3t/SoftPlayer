@@ -117,6 +117,11 @@ enum Loggers {
         level: .warning
     )
 
+    static let trackNotifications = Logger(
+        label: "TrackNotifications",
+        level: .warning
+    )
+
 }
 
 

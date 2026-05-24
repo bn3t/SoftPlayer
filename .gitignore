@@ -1,3 +1,8 @@
 xcuserdata/
 .vscode
 Package.resolved
+
+CLAUDE.md
+plans/
+handoffs/
+.DS_Store

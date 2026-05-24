@@ -2,12 +2,16 @@ import SwiftUI
 import Combine
 import SpotifyWebAPI
 import KeyboardShortcuts
+import UserNotifications
 
 struct GeneralSettingsView: View {
-    
+
     @EnvironmentObject var spotify: Spotify
     @EnvironmentObject var playerManager: PlayerManager
-    
+
+    @ObservedObject var trackNotificationManager =
+        AppDelegate.shared.trackNotificationManager
+
     var body: some View {
         Form {
             
@@ -78,6 +82,48 @@ struct GeneralSettingsView: View {
             )
             .font(.footnote)
             .foregroundColor(.secondary)
+            .padding(.bottom, 10)
+
+            // MARK: - Track-change notifications
+
+            let isDenied = trackNotificationManager.authorizationStatus == .denied
+
+            Toggle(
+                "Notify on track change",
+                isOn: Binding(
+                    get: { playerManager.notifyOnTrackChange && !isDenied },
+                    set: { newValue in
+                        playerManager.notifyOnTrackChange = newValue
+                        if newValue &&
+                            trackNotificationManager.authorizationStatus == .notDetermined {
+                            trackNotificationManager.requestAuthorization()
+                        }
+                    }
+                )
+            )
+            .disabled(isDenied)
+
+            if isDenied {
+                Text(
+                    "Notifications are turned off for SoftPlayer. " +
+                    "Enable them in System Settings."
+                )
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+                Button("Open System Settings") {
+                    NSWorkspace.shared.open(
+                        URL(string: "x-apple.systempreferences:com.apple.preference.notifications")!
+                    )
+                }
+            } else {
+                Text("Show a macOS notification when a new track starts playing.")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Spacer()
             let version = AppDelegate.shared.versionBuildIdentifier
             Text("Version: \(version)")
@@ -107,7 +153,7 @@ struct GeneralSettingsView: View {
 }
 
 struct GeneralSettingsView_Previews: PreviewProvider {
-    
+
     static let playerManager = PlayerManager(spotify: Spotify())
 
     static var previews: some View {

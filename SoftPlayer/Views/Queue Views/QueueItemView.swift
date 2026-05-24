@@ -26,7 +26,7 @@ struct QueueItemView: View {
 
     var image: Image {
         self.playerManager.queueItemImage(for: self.item)
-                ?? Image(.spotifyAlbumPlaceholder)
+                ?? Image(ImageName.spotifyAlbumPlaceholder)
 //        Image(.spiritualArtwork)
     }
 

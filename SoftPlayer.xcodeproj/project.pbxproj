@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 52;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -83,6 +83,7 @@
 		47FD3DEE256FA52B000E2346 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = 47FD3DED256FA52B000E2346 /* KeychainAccess */; };
 		47FD3DF3256FA726000E2346 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FD3DF2256FA726000E2346 /* LoginView.swift */; };
 		47FD3DF7256FA77F000E2346 /* Spotify.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FD3DF6256FA77F000E2346 /* Spotify.swift */; };
+		47A1B2C3D4E5F6A7B8C9D0E2 /* TrackNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47A1B2C3D4E5F6A7B8C9D0E1 /* TrackNotificationManager.swift */; };
 		47FD3DFB256FA7CF000E2346 /* ImageNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FD3DFA256FA7CF000E2346 /* ImageNames.swift */; };
 		47FD3E03256FB031000E2346 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FD3E02256FB031000E2346 /* PlayerView.swift */; };
 /* End PBXBuildFile section */
@@ -163,6 +164,7 @@
 		47FD3DE2256F9599000E2346 /* SpotifyBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyBridge.swift; sourceTree = "<group>"; };
 		47FD3DF2256FA726000E2346 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		47FD3DF6256FA77F000E2346 /* Spotify.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spotify.swift; sourceTree = "<group>"; };
+		47A1B2C3D4E5F6A7B8C9D0E1 /* TrackNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackNotificationManager.swift; sourceTree = "<group>"; };
 		47FD3DFA256FA7CF000E2346 /* ImageNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageNames.swift; sourceTree = "<group>"; };
 		47FD3E02256FB031000E2346 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -364,6 +366,7 @@
 				47993D2728FE688400D3D73F /* QueueImage.swift */,
 				4715D7B226FD229F00562192 /* AppAppearance.swift */,
 				47FD3DF6256FA77F000E2346 /* Spotify.swift */,
+				47A1B2C3D4E5F6A7B8C9D0E1 /* TrackNotificationManager.swift */,
 				47FD3DD9256F642F000E2346 /* PlayerStateNotification.swift */,
 			);
 			path = Model;
@@ -513,6 +516,7 @@
 				47D8CF7F256663080034FA1E /* NotificationNames.swift in Sources */,
 				47FD3E03256FB031000E2346 /* PlayerView.swift in Sources */,
 				47FD3DF7256FA77F000E2346 /* Spotify.swift in Sources */,
+				47A1B2C3D4E5F6A7B8C9D0E2 /* TrackNotificationManager.swift in Sources */,
 				47343A642582C86600EF6750 /* PlaylistsScrollView.swift in Sources */,
 				47FD3DFB256FA7CF000E2346 /* ImageNames.swift in Sources */,
 				47DC186925824B5800EF11BA /* Loggers.swift in Sources */,
